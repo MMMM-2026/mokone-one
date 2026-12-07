@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mokone One</title>
+<meta name="description" content="The church app of M.M. Mokone Memorial AME Church, Pimville">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2715%27 fill=%27%23b85bb5%27/%3E%3Cpath d=%27M14 6h4v6h6v4h-6v10h-4V16H8v-4h6z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, reverent, practical; a church office that works.
+   IDEA: the church door and its household register; one door, many rooms.
+   PICTURE: the working app itself, in a phone frame, opening on the church door.
+   COLOUR and TYPE: deep wine field, old gold accent, ivory paper; Marcellus (engraved stone) + Figtree.
+   LAYOUT: phone app centred; on wide screens a side panel explains what a church gets. */
+:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#140a0d);--paper:light-dark(#fffdf8,#21141a);--ink:light-dark(#24161a,#f3e9e2);--soft:light-dark(#6e5a5f,#bba9ad);--wine:#7a2f78;--wine2:light-dark(#963a93,#d58ad2);--d1:#9a3f97;--d2:#3b0f3a;--kente:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='30'%3E%3Crect width='30' height='30' fill='%23fff'/%3E%3Cpath d='M0 30L15 4L30 30z' fill='%231b1b1b'/%3E%3Ccircle cx='15' cy='20' r='5' fill='%23f2b300'/%3E%3Crect x='30' width='30' height='30' fill='%23d6338f'/%3E%3Cpath d='M45 3L57 15L45 27L33 15z' fill='%23fff'/%3E%3Crect x='42' y='12' width='6' height='6' fill='%23d6338f'/%3E%3Crect x='60' width='30' height='30' fill='%23fff'/%3E%3Ccircle cx='75' cy='15' r='8' fill='%23d7141a'/%3E%3Crect x='60' width='30' height='4' fill='%231f9d55'/%3E%3Crect x='60' y='26' width='30' height='4' fill='%231f9d55'/%3E%3Crect x='90' width='30' height='30' fill='%232463b5'/%3E%3Cpath d='M90 0L120 30M120 0L90 30' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M105 8L112 15L105 22L98 15z' fill='%23f2b300'/%3E%3C/svg%3E");--gold:#c9a227;--line:light-dark(#e6dccd,#3a2830);--ok:light-dark(#2f6b46,#7cc79a);--warn:light-dark(#a34b1d,#f0a070)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,440px);gap:48px;justify-content:center;align-items:start;padding:32px max(4vw,12px) 48px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,440px);padding:0 0 32px}.side{padding:0 18px}}
+.phone{position:relative;background:var(--paper);border-radius:34px;box-shadow:0 30px 60px -30px #3a0d16aa,0 0 0 10px light-dark(#2a1a1f,#000);overflow:hidden;min-height:760px;display:flex;flex-direction:column}
+@media(max-width:900px){.phone{border-radius:0;box-shadow:none;min-height:100svh}}
+.wm{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden;opacity:.07;font-weight:700;font-size:15px;color:var(--ink);transform:rotate(-24deg) scale(1.5);line-height:3.4;white-space:nowrap}
+.demo{font-size:13px;color:var(--soft);text-align:center;padding:6px}
+</style>
+<div class="wrap">
+<main class="phone" id="phone" aria-live="polite">
+  <div class="wm" id="wm" aria-hidden="true"></div>
+  <div id="screen" style="flex:1;display:flex;flex-direction:column"></div>
+</main>
+
+<style>
+.side h2{font-size:clamp(30px,4vw,44px);color:var(--wine2);margin:18px 0 10px}
+.side p{color:var(--soft);max-width:60ch}
+.side ul{padding:0;list-style:none;margin:18px 0}
+.side li{padding:12px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:28px 1fr;gap:10px}
+.side li b{display:block}.side li span{color:var(--soft);font-size:15px}
+.dot{width:22px;height:22px;border-radius:50%;background:var(--wine);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:2px}
+.seal{display:flex;gap:14px;align-items:center;margin-top:26px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+.seal p{margin:0;font-size:15px}
+.wa{display:inline-block;margin-top:8px;background:var(--wine);color:#fff;text-decoration:none;padding:12px 18px;border-radius:12px;font-weight:600}
+</style>
+<aside class="side">
+  <h2>One door, many rooms</h2>
+  <p>Prepared for M.M. Mokone Memorial AME Church, Pimville. A church app built for AME congregations. Each person signs in with a private code and sees only their own rooms. The members in this demo are invented; your own roll goes in once we agree.</p>
+  <ul>
+    <li><i class="dot">1</i><div><b>The front door</b><span>Your church emblem and name, a private code for every member, and each person's name watermarked on every screen.</span></div></li>
+    <li><i class="dot">2</i><div><b>The Roll</b><span>Members, classes, auxiliaries and households, using Discipline categories: Full, New, Preparatory and Affiliated.</span></div></li>
+    <li><i class="dot">3</i><div><b>My Giving</b><span>The CSF captures giving and each member sees their own record by month, R0 months included.</span></div></li>
+    <li><i class="dot">4</i><div><b>My Walk</b><span>Sunday attendance that gives the Quarterly Conference a true average.</span></div></li>
+    <li><i class="dot">5</i><div><b>Worship</b><span>The order of service and notices on every phone.</span></div></li>
+    <li><i class="dot">6</i><div><b>Leaders' rooms</b><span>Class leaders, the CSF and the pastor each see what belongs to their office.</span></div></li>
+  </ul>
+  <p>Later rooms: board meetings and minutes, prayer ministry, care cards, induction for new officers, requisitions, and plans with monthly reports.</p>
+  <div class="seal">
+    <svg width="58" height="58" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="var(--wine)"/><circle cx="30" cy="30" r="23" fill="none" stroke="#c9a227" stroke-width="1.5" stroke-dasharray="2 3"/><text x="30" y="37" text-anchor="middle" font-family="Marcellus,serif" font-size="20" fill="#c9a227">BW</text></svg>
+    <div><p><b>Bezalel Works</b></p><p style="color:var(--soft)">Filled with skill to make, and given the gift to teach. Exodus 35:34 to 35</p>
+    <a class="wa" href="https://wa.me/27766860138?text=Rev.%20Moremi%2C%20for%20Mokone%20One%20we%20would%20also%20like%3A%20">Tell us what more you need</a><p class="lbl" style="margin:6px 0 0">WhatsApp 076 686 0138</p></div>
+  </div>
+</aside>
+</div>
+
+<style>
+.door{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 28px;background:radial-gradient(120% 80% at 50% 10%,var(--d1),var(--d2) 70%);color:#f8efe4}
+.door h1{font-size:36px;margin:18px 0 6px}.emb{filter:drop-shadow(0 10px 24px #0006);max-width:62vw;height:auto}.door .sub{color:#e9cf7a;font-size:15px}
+.door blockquote{margin:24px 0 30px;font-size:16px;max-width:30ch;color:#f1e3d6}
+.big{background:var(--gold);color:#2a1a0e;border:0;border-radius:999px;padding:15px 44px;font-weight:700;font-size:17px;min-height:48px}
+.arch{animation:rise 1.2s ease-out}@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.codes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.chip{background:#ffffff1a;border:1px solid #ffffff40;color:#fff;border-radius:999px;padding:10px 14px;min-height:44px;font-size:14px}
+.inp{width:100%;max-width:260px;font:600 22px Figtree,sans-serif;letter-spacing:.2em;text-align:center;padding:12px;border-radius:14px;border:2px solid #e9cf7a;background:#00000030;color:#fff}
+.kente{height:22px;background:var(--kente) repeat-x;background-size:auto 22px;flex:none}
+.err{color:#ffb4a8;min-height:22px;font-size:14px}
+.pal{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;padding:12px;background:var(--d2);color:#f1e3d6;font-size:14px}
+.pal button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;padding:0}
+.pal button[aria-pressed=true]{border-color:#e9cf7a}
+</style>
+
+<style>
+.top{padding:18px 18px 12px;background:var(--wine);color:#fbefe5;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top h2{font-size:20px}.top small{color:#e9cf7a;display:block;font-size:13px}
+.out{background:transparent;border:1px solid #ffffff55;color:#fff;border-radius:10px;padding:8px 12px;min-height:44px;font-size:14px}
+.body{flex:1;overflow:auto;padding:16px 16px 24px}
+.card{background:light-dark(#fff,#2a1a20);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h3{font-size:19px;margin-bottom:8px;color:var(--wine2)}
+.lbl{font-size:13px;color:var(--soft)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
+.row:first-of-type{border-top:0}.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-weight:600}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:light-dark(#f6ead0,#3d2f12);color:light-dark(#6b4f0c,#e9cf7a)}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--wine2)}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--line);background:var(--paper)}
+.tabs button{background:none;border:0;padding:10px 2px 12px;min-height:56px;font-size:12px;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs button[aria-current=true]{color:var(--wine2);font-weight:700}
+.tabs svg{width:22px;height:22px}
+.btn{background:var(--wine);color:#fff;border:0;border-radius:12px;padding:12px 16px;min-height:44px;font-weight:600}
+.ghost{background:none;color:var(--wine2);border:1px solid var(--wine2);border-radius:12px;padding:10px 14px;min-height:44px;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:light-dark(#f8f1e4,#2f2026);border-radius:14px;padding:12px}.stat b{display:block;font-size:26px;font-family:Marcellus,serif}
+.sun{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
+.sun span{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--line);color:var(--soft)}
+.sun span.y{background:var(--ok);color:#fff}
+select,.field{width:100%;font:16px Figtree,sans-serif;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-height:44px}
+.modal{position:absolute;inset:0;z-index:9;background:#14060acc;display:grid;place-items:center;padding:24px}
+.modal div{background:var(--paper);border-radius:18px;padding:22px;max-width:320px;text-align:center}
+.os li{padding:10px 0;border-top:1px solid var(--line);list-style:none}.os{padding:0;margin:0}.os li:first-child{border-top:0}
+.os b{display:block}.os span{color:var(--soft);font-size:15px}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const R=n=>'R'+n.toLocaleString('en-ZA');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'];
+
+/* All people below are invented for the demo */
+const users={
+ '1001':{name:'Sis. Nomvula Grace Dlamini',role:'member',cls:'Class 3',aux:'WMS',status:'Full Member',band:'Working towards a full tithe',give:[300,300,0,300,350,350,350,0,350,400,400],sundays:[1,1,0,1,1,1,0,1,1,1,1,1]},
+ '2002':{name:'Bro. Themba Joseph Mahlangu',role:'leader',cls:'Class 3',aux:'Sons of Allen',status:'Full Member',band:'Tither',give:[1200,1200,1200,1200,1250,1250,1250,1250,1250,1300,1300],sundays:[1,1,1,1,0,1,1,1,1,1,1,1]},
+ '3003':{name:'Sis. Zanele Ruth Khumalo',role:'csf',cls:'Class 6',aux:'CMLF',status:'Full Member',band:'Tither',give:[900,900,900,900,900,950,950,950,950,950,950],sundays:[1,1,1,1,1,1,1,0,1,1,1,1]},
+ '4004':{name:'Rev. Nonkosi Mawisa',role:'pastor',cls:'Pastor in charge',aux:'Ex officio, all boards',status:'Pastor',band:'',give:null,sundays:null}
+};
+const cls3=[
+ ['Sis. Nomvula Grace Dlamini','Giving',[350,400,400]],['Bro. Lebogang Peter Seleka','Tither',[800,800,850]],
+ ['Mother Dikeledi Anna Phiri','Giving',[150,150,150]],['Sis. Refilwe Grace Tau','Giving',[200,0,0]],
+ ['Bro. Kabelo John Masilo','Tither',[1100,1100,1100]],['Sis. Mpho Lydia Ndlovu','Giving',[100,150,200]],
+ ['Bro. Sipho Andrew Zulu','Giving',[0,0,0]],['Sis. Boitumelo Faith Kgosi','Tither',[650,650,700]]];
+const attend=[176,168,181,159,172,190,177,184]; // last 8 Sundays, sample
+const roll=212;
+const svc=[['Prelude and Call to Worship','Steward on duty'],['Hymn: Holy, Holy, Holy','Hymn number given by the pastor'],['Prayer','Sis. Mpho Lydia Ndlovu'],['Scripture Lesson','Psalm 100'],['Hymn: Blessed Assurance','Hymn number given by the pastor'],['Announcements','Church Secretary'],['Sermon','Rev. Nonkosi Mawisa'],['Offering and Doxology','CSF'],['Benediction','Pastor']];
+const pals={'Mokone purple':['#7a2f78','light-dark(#963a93,#d58ad2)','#9a3f97','#3b0f3a'],'Altar red':['#8e1420','light-dark(#a51c2a,#e0707a)','#a51c2a','#3e070d'],'Royal blue':['#1d3b6b','light-dark(#2a5296,#7aa2e8)','#2a4f8f','#0f1f3d'],Green:['#1f5135','light-dark(#2a6b45,#74c497)','#2e6b47','#0f2a1c']};
+let pal='Mokone purple';
+function setPal(n){if(!pals[n])n='Mokone purple';pal=n;const r=document.documentElement.style,[a,b,c,d]=pals[n];r.setProperty('--wine',a);r.setProperty('--wine2',b);r.setProperty('--d1',c);r.setProperty('--d2',d);const p=document.getElementById('pal');if(p)p.innerHTML='<span>Choose your colours:</span>'+Object.keys(pals).map(k=>`<button data-p="${k}" aria-pressed="${k===pal}" aria-label="${k}" title="${k}" style="background:${pals[k][2]}"></button>`).join('');document.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>setPal(x.dataset.p))}
+let me=null,tab='home',counted=[],confirmed=false,warned=false;
+
+const ic={home:'<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>',give:'<path d="M4 7h16v12H4zM4 11h16M12 7v12"/>',walk:'<path d="M5 4h14v16H5zM9 9h6M9 13h6"/>',worship:'<path d="M12 3v18M7 8h10"/>',cls:'<path d="M8 11a3 3 0 100-6 3 3 0 000 6zm8 0a3 3 0 100-6 3 3 0 000 6zM2 20c0-4 3-6 6-6s6 2 6 6M14 14c3 0 8 1 8 6"/>',csf:'<path d="M4 6h16v4H4zM6 10v10h12V10M10 14h4"/>',desk:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
+const tabsFor=r=>{const t=[['home','Home'],['give','My Giving'],['walk','My Walk'],['worship','Worship']];
+ if(r==='leader'||r==='pastor')t.push(['cls','My Class']);if(r==='csf'||r==='pastor')t.push(['csf','CSF']);if(r==='pastor')t.push(['desk','Desk']);return t};
+
+function door(){
+ $('#wm').textContent='';
+ $('#screen').innerHTML=`<div class="kente"></div><section class="door"><div class="arch">
+ <svg class="emb" width="210" height="210" viewBox="0 0 220 220" role="img" aria-label="Emblem of M.M. Mokone Memorial AME Church">
+<defs>
+<path id="mt" d="M42.1 177.9A96 96 0 1 1 177.9 42.1A96 96 0 1 1 42.1 177.9"/>
+<path id="rt" d="M37.5 110a72.5 72.5 0 0 1 145 0"/>
+<path id="rb" d="M28 110a82 82 0 0 0 164 0"/>
+</defs>
+<circle cx="110" cy="110" r="109" fill="#fff"/>
+<text font-family="Figtree,sans-serif" font-weight="600" font-size="10.5" fill="#1b1b1b"><textPath href="#mt" textLength="596" lengthAdjust="spacing">God our Father • Christ our Redeemer • Holy Spirit our Comforter • Humankind our Family •</textPath></text>
+<circle cx="110" cy="110" r="78" fill="none" stroke="#b85bb5" stroke-width="22"/>
+<text font-family="Figtree,sans-serif" font-weight="700" font-size="13" fill="#fff" letter-spacing=".5"><textPath href="#rt" startOffset="50%" text-anchor="middle">Mokone Memorial</textPath></text>
+<text font-family="Figtree,sans-serif" font-weight="700" font-size="10.5" fill="#fff"><textPath href="#rb" startOffset="50%" text-anchor="middle">African Methodist Episcopal Church</textPath></text>
+<path d="M102 48h16v30h30v15h-30v74h-16v-74h-30v-15h30z" fill="#b85bb5"/>
+<g transform="translate(58.6 106.7) scale(.1225)"><path d="M275.8 431.8C274.0 429.4 268.8 423.7 264.4 419.0C245.1 398.9 236.8 389.5 235.9 387.3C234.5 383.5 234.8 334.3 236.3 329.3C238.0 323.5 238.9 322.8 247.2 321.4C277.1 316.4 296.1 294.9 304.0 257.1C309.9 229.4 302.8 203.1 287.7 195.7C283.0 193.4 280.9 193.2 264.5 192.6C235.3 191.5 213.5 188.1 192.2 181.4C189.9 180.6 187.3 180.0 186.5 180.0C185.7 180.0 182.0 178.6 178.3 176.9C174.5 175.3 169.9 173.2 168.0 172.3C166.1 171.5 162.9 169.9 161.0 169.0C159.1 168.0 155.0 165.9 152.0 164.4C144.3 160.6 144.3 160.6 137.0 156.0C133.4 153.7 129.6 151.4 128.5 150.7C127.4 150.0 124.9 148.3 122.9 146.8C120.9 145.2 118.8 144.0 118.4 143.9C117.3 143.8 109.4 138.1 96.3 127.9C85.9 119.8 69.8 103.6 58.9 90.5C52.4 82.6 45.0 72.5 45.0 71.5C45.0 71.2 43.0 68.4 40.5 65.1C38.0 61.9 36.0 58.9 36.0 58.6C36.0 58.2 34.1 55.4 31.9 52.4C29.6 49.4 28.0 46.6 28.4 46.3C28.8 45.9 75.7 45.7 132.8 45.9C224.9 46.1 236.7 46.0 238.5 44.6C240.3 43.2 264.7 43.1 466.7 43.0L693.0 43.0L700.1 49.8C704.1 53.5 709.0 58.7 711.2 61.3L715.0 66.2L715.0 97.5C715.0 121.3 714.7 129.0 713.8 129.8C713.1 130.3 704.0 131.1 693.5 131.4C673.9 132.1 646.6 135.0 637.0 137.4C626.8 140.0 612.6 144.2 606.1 146.5C601.5 148.2 579.9 158.2 575.0 160.9C574.2 161.4 571.7 162.6 569.5 163.6C567.3 164.7 562.9 167.4 559.7 169.8C556.6 172.1 553.8 174.0 553.5 174.0C551.3 174.0 525.3 195.6 520.7 201.2C512.4 211.4 505.2 223.9 502.6 232.6C501.6 235.8 500.4 239.8 499.9 241.5C493.1 262.1 496.0 296.0 506.3 316.7C511.4 327.0 523.0 342.8 529.7 348.7C538.1 355.9 549.6 363.0 553.0 363.0C553.9 363.0 555.5 363.6 556.6 364.4C557.8 365.2 561.0 366.2 563.8 366.6C566.7 366.9 569.4 367.8 570.0 368.5C570.7 369.3 571.3 382.2 571.7 402.9L572.3 436.0L425.7 436.0L279.1 436.0L275.8 431.8Z" fill="#fff"/><path d="M275.8 431.8C274.0 429.4 268.8 423.7 264.4 419.0C245.1 398.9 236.8 389.5 235.9 387.3C234.5 383.5 234.8 334.3 236.3 329.3C238.0 323.5 238.9 322.8 247.2 321.4C277.1 316.4 296.1 294.9 304.0 257.1C309.9 229.4 302.8 203.1 287.7 195.7C283.0 193.4 280.9 193.2 264.5 192.6C235.3 191.5 213.5 188.1 192.2 181.4C189.9 180.6 187.3 180.0 186.5 180.0C185.7 180.0 182.0 178.6 178.3 176.9C174.5 175.3 169.9 173.2 168.0 172.3C166.1 171.5 162.9 169.9 161.0 169.0C159.1 168.0 155.0 165.9 152.0 164.4C144.3 160.6 144.3 160.6 137.0 156.0C133.4 153.7 129.6 151.4 128.5 150.7C127.4 150.0 124.9 148.3 122.9 146.8C120.9 145.2 118.8 144.0 118.4 143.9C117.3 143.8 109.4 138.1 96.3 127.9C85.9 119.8 69.8 103.6 58.9 90.5C52.4 82.6 45.0 72.5 45.0 71.5C45.0 71.2 43.0 68.4 40.5 65.1C38.0 61.9 36.0 58.9 36.0 58.6C36.0 58.2 34.1 55.4 31.9 52.4C29.6 49.4 28.0 46.6 28.4 46.3C28.8 45.9 75.7 45.7 132.8 45.9C224.9 46.1 236.7 46.0 238.5 44.6C240.3 43.2 264.7 43.1 466.7 43.0L693.0 43.0L700.1 49.8C704.1 53.5 709.0 58.7 711.2 61.3L715.0 66.2L715.0 97.5C715.0 121.3 714.7 129.0 713.8 129.8C713.1 130.3 704.0 131.1 693.5 131.4C673.9 132.1 646.6 135.0 637.0 137.4C626.8 140.0 612.6 144.2 606.1 146.5C601.5 148.2 579.9 158.2 575.0 160.9C574.2 161.4 571.7 162.6 569.5 163.6C567.3 164.7 562.9 167.4 559.7 169.8C556.6 172.1 553.8 174.0 553.5 174.0C551.3 174.0 525.3 195.6 520.7 201.2C512.4 211.4 505.2 223.9 502.6 232.6C501.6 235.8 500.4 239.8 499.9 241.5C493.1 262.1 496.0 296.0 506.3 316.7C511.4 327.0 523.0 342.8 529.7 348.7C538.1 355.9 549.6 363.0 553.0 363.0C553.9 363.0 555.5 363.6 556.6 364.4C557.8 365.2 561.0 366.2 563.8 366.6C566.7 366.9 569.4 367.8 570.0 368.5C570.7 369.3 571.3 382.2 571.7 402.9L572.3 436.0L425.7 436.0L279.1 436.0L275.8 431.8ZM561.0 404.2L561.0 381.5L558.2 380.3C554.6 378.7 481.7 378.3 481.2 379.9C480.7 381.3 453.8 381.4 452.5 380.1C451.9 379.5 437.9 378.8 420.9 378.5C394.0 378.0 390.2 378.1 389.0 379.4C387.2 381.7 364.8 381.8 365.6 379.5C366.2 378.2 362.0 378.0 330.4 378.2L294.5 378.5L294.5 401.5L294.5 424.5L297.2 424.8C298.8 425.0 300.0 425.6 300.0 426.1C300.0 426.6 350.4 427.0 430.5 427.0L561.0 427.0L561.0 404.2ZM275.8 395.4C275.9 386.7 275.8 378.5 275.5 377.3C275.2 376.2 272.9 373.2 270.3 370.8C267.7 368.5 262.1 363.2 258.0 359.2C253.8 355.3 249.8 352.0 249.2 352.0C248.3 352.0 248.0 356.4 248.0 367.9L248.0 383.8L252.2 388.8C260.6 398.5 273.5 411.8 274.5 411.6C275.1 411.4 275.6 405.0 275.8 395.4ZM529.0 365.7C529.0 364.7 528.0 363.6 526.8 363.1C524.4 362.2 512.4 350.0 507.3 343.4C502.1 336.6 493.9 321.1 489.6 310.0C481.0 287.5 480.8 253.6 489.0 232.0C490.2 229.0 491.5 225.4 492.0 224.0C492.8 221.2 498.8 210.1 500.1 208.5C500.6 208.0 501.0 206.8 501.0 205.8C501.0 204.1 497.2 204.0 415.5 204.0C341.4 204.0 330.0 204.2 330.0 205.5C330.0 206.3 332.3 210.0 335.1 213.7C344.7 226.5 350.0 240.1 355.0 265.0C358.1 280.5 357.0 292.6 350.8 311.8C345.0 329.6 333.8 347.5 321.0 359.3C317.6 362.5 315.0 365.6 315.3 366.3C315.6 367.2 339.6 367.5 422.4 367.5C523.8 367.5 529.0 367.4 529.0 365.7ZM295.4 361.6C313.5 352.0 325.7 337.5 336.2 313.1C341.8 300.0 343.8 274.0 340.4 258.7C338.4 249.9 331.8 235.6 324.9 225.5C318.5 216.1 316.5 215.6 317.7 223.8C319.6 237.7 317.7 259.4 313.4 271.5C312.6 273.8 312.0 276.5 312.0 277.5C312.0 280.0 304.6 294.8 299.8 302.0C292.2 313.3 272.5 330.0 266.7 330.0C264.0 330.0 255.0 333.1 255.0 334.0C255.0 334.5 258.4 337.7 262.6 341.2C266.8 344.6 273.0 350.0 276.4 353.1C289.8 365.6 288.8 365.1 295.4 361.6ZM268.6 178.5C269.9 175.2 267.3 174.3 254.7 173.7C243.0 173.1 229.5 171.1 222.0 168.9C198.1 161.9 198.1 161.9 173.0 149.5C151.7 138.9 147.7 136.8 137.9 130.4C134.3 128.0 129.5 125.2 127.3 124.0C125.1 122.9 122.4 121.0 121.4 119.9C120.3 118.7 118.3 117.2 116.8 116.4C110.9 113.3 87.0 92.0 87.0 89.8C87.0 88.8 87.2 88.0 87.3 88.0C87.9 88.0 93.2 90.9 96.5 93.0C98.2 94.1 101.8 96.1 104.5 97.5C107.2 98.9 110.2 100.5 111.0 101.0C111.8 101.5 113.2 102.1 114.0 102.4C114.8 102.7 116.2 103.4 117.0 103.8C118.4 104.6 119.9 105.3 129.5 109.4C131.5 110.3 134.5 111.6 136.3 112.3C145.3 116.3 149.8 117.8 160.0 120.6C166.9 122.5 179.4 124.6 188.5 125.4C192.3 125.8 201.3 126.8 208.5 127.7C226.1 129.8 262.6 129.2 266.5 126.6L269.0 125.0L269.0 102.3C269.0 80.4 268.9 79.6 266.8 77.3C265.6 76.0 264.2 75.0 263.7 75.0C263.2 75.0 261.1 73.6 259.0 72.0C256.9 70.3 255.0 69.0 254.7 69.0C254.4 69.0 250.4 66.5 245.9 63.5L237.7 58.0L144.8 58.0C76.6 58.0 52.0 58.3 52.0 59.1C52.0 62.4 84.1 101.5 90.8 106.4C92.6 107.7 97.3 111.7 101.3 115.3C105.3 118.8 111.7 123.9 115.5 126.5C119.3 129.1 123.4 132.1 124.6 133.1C125.7 134.2 127.0 135.0 127.4 135.0C127.9 135.0 129.9 136.3 131.9 137.8C133.9 139.4 136.2 141.0 137.0 141.3C137.8 141.7 140.1 143.0 142.0 144.1C143.9 145.3 147.5 147.3 150.0 148.7C152.5 150.0 155.8 152.0 157.5 153.0C163.0 156.4 174.6 162.0 176.1 162.0C176.9 162.0 178.5 162.7 179.6 163.5C180.6 164.3 182.4 165.0 183.5 165.0C184.6 165.0 186.4 165.7 187.4 166.5C188.5 167.3 190.2 168.0 191.2 168.0C192.1 168.0 194.4 168.6 196.2 169.4C203.0 172.3 221.1 176.2 236.0 178.0C241.2 178.6 246.2 179.3 247.0 179.5C247.8 179.6 252.9 179.8 258.3 179.9C266.2 180.0 268.2 179.7 268.6 178.5ZM531.1 174.9C534.6 172.1 538.6 168.8 540.0 167.5C541.4 166.2 544.3 164.2 546.5 163.0C552.1 160.0 554.0 158.9 558.0 155.9C559.9 154.5 563.5 152.3 566.0 151.1C568.5 149.9 571.2 148.5 572.0 148.0C572.8 147.5 574.2 146.9 575.0 146.6C575.8 146.3 577.2 145.6 578.0 145.1C578.8 144.6 582.0 143.2 585.0 142.0C588.0 140.8 592.8 138.8 595.5 137.5C611.8 130.3 623.1 126.7 637.0 124.5C642.8 123.6 650.0 122.4 653.0 121.9C656.0 121.4 668.0 120.4 679.5 119.9C691.0 119.3 700.9 118.4 701.3 118.0C702.0 117.4 702.5 89.8 702.1 79.2C702.0 78.2 659.7 78.0 492.2 78.2L282.5 78.5L282.2 128.0C282.1 155.2 282.2 178.1 282.5 178.8C282.8 179.7 308.0 180.0 403.8 180.0L524.7 180.0L531.1 174.9ZM697.8 64.0C697.9 63.6 696.1 61.4 693.8 59.1L689.5 54.9L477.1 54.9C360.3 54.9 264.5 55.2 264.2 55.5C263.5 56.2 267.1 60.0 268.5 60.0C269.1 60.0 271.4 61.3 273.6 62.9L277.5 65.8L487.5 65.3C603.0 65.0 697.6 64.4 697.8 64.0Z" fill="#1b1b1b" fill-rule="evenodd"/></g>
+</svg>
+ <h1>M.M. Mokone Memorial</h1><div class="sub">African Methodist Episcopal Church · Pimville</div>
+ <blockquote>"I was glad when they said unto me, Let us go into the house of the LORD." Psalm 122:1</blockquote>
+ <button class="big" id="in">Come in</button></div></section><div class="demo" style="background:var(--d2);color:#e9cf7a">Prepared for Rev. Nonkosi Mawisa · sample members</div>`;
+ $('#in').onclick=signin;setPal(pal);
+}
+function signin(){
+ $('#screen').innerHTML=`<section class="door"><h1 style="font-size:30px">Enter your code</h1><p class="sub">Your pastor sends each member a private code</p>
+ <form id="f"><input class="inp" id="code" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Your code"><div class="err" id="err"></div><button class="big">Open</button></form>
+ <p style="margin-top:22px;font-size:14px;color:#f1e3d6">Try the demo as:</p><div class="codes">
+ ${Object.entries(users).map(([c,u])=>`<button class="chip" data-c="${c}">${({member:'Member',leader:'Class leader',csf:'CSF',pastor:'Pastor'})[u.role]} · ${c}</button>`).join('')}</div></section>`;
+ $('#f').onsubmit=e=>{e.preventDefault();go($('#code').value.trim())};
+ document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>go(b.dataset.c));
+}
+function go(c){if(!users[c]){$('#err').textContent='That code is not on the roll. Please check with the church office.';return}
+ me=users[c];tab='home';warned=false;$('#wm').textContent=(me.name+'   ').repeat(400);app()}
+
+function app(){
+ const t=tabsFor(me.role);
+ $('#screen').innerHTML=`<header class="top"><div><small>Mokone One</small><h2>${esc(me.name)}</h2></div><button class="out" id="out">Close door</button></header><div class="kente"></div>
+ <div class="body" id="body"></div>
+ <nav class="tabs">${t.map(([k,l])=>`<button data-t="${k}" aria-current="${k===tab}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">${ic[k]}</svg>${l}</button>`).join('')}</nav>`;
+ $('#out').onclick=()=>{me=null;door()};
+ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;app()});
+ $('#body').innerHTML=({home,give,walk,worship,cls,csf,desk})[tab]();
+ bind();
+ if(!warned){warned=true;const m=document.createElement('div');m.className='modal';m.innerHTML=`<div><h3 style="color:var(--wine2);margin-bottom:8px">For members only</h3><p>What you read here belongs to Mokone Memorial. Please read it in the app and keep it among the members.</p><button class="btn" id="ok">I understand</button></div>`;$('#phone').append(m);$('#ok').onclick=()=>m.remove()}
+}
+function home(){return `
+ <div class="card"><div class="lbl">Sunday, 13 December · sample</div><h3 style="font-size:24px;margin-top:4px">This is the day that the Lord has made</h3>
+ <div class="row"><span>Worship led by</span><b>Sons of Allen</b></div><div class="row"><span>Attire</span><b>Church uniform</b></div><div class="row"><span>We pray for</span><b>Class 5 and the sick</b></div></div>
+ <div class="card"><h3>Your place</h3><div class="row"><span>Class</span><b>${esc(me.cls)}</b></div><div class="row"><span>Auxiliary</span><b>${esc(me.aux)}</b></div><div class="row"><span>Membership</span><span class="tag">${esc(me.status)}</span></div></div>
+ <div class="card"><h3>Coming up</h3><div class="row"><span>Tuesday Bible Study</span><b>18h00</b></div><div class="row"><span>Holy Communion</span><b>3 January</b></div><div class="row"><span>Quarterly Conference</span><b>17 January</b></div>
+ <p class="lbl" style="margin:10px 0 0">Communion Sunday: Family Offering envelope ready, Bible, hymn book and white attire.</p></div>`}
+function give(){if(!me.give)return `<div class="card"><h3>My Giving</h3><p class="lbl" style="margin:0">Your own giving shows here once the CSF captures it. Open the Desk to see a member's view, or sign in with code 1001.</p></div>`;const tot=me.give.reduce((a,b)=>a+b,0),mx=Math.max(...me.give);return `
+ <div class="card"><span class="tag">${esc(me.band)}</span><div class="grid2" style="margin-top:12px"><div class="stat"><span class="lbl">2026 so far</span><b>${R(tot)}</b></div><div class="stat"><span class="lbl">Months with R0</span><b>${me.give.filter(x=>!x).length}</b></div></div></div>
+ <div class="card"><h3>By month</h3>${me.give.map((v,i)=>`<div class="row" style="display:grid;grid-template-columns:40px 1fr 70px"><span>${months[i]}</span><div class="bar"><i style="width:${v/mx*100}%"></i></div><span class="num" style="color:${v?'inherit':'var(--warn)'}">${R(v)}</span></div>`).join('')}</div>
+ <div class="card"><h3>My envelope</h3><p class="lbl" style="margin:0 0 10px">Gave by EFT or card? Complete your digital envelope; no paper envelope needed. Use your member number as the bank reference.</p><button class="btn" data-msg="Digital envelope received. Thank you. 2 Corinthians 9:7">Complete digital envelope</button></div>`}
+function walk(){if(!me.sundays)return `<div class="card"><h3>My Walk</h3><p class="lbl" style="margin:0">Members see their Sunday attendance here. Sign in with code 1001 to see a member's view.</p></div>`;const n=me.sundays.filter(Boolean).length;return `
+ <div class="card"><h3>Sundays, last 12 weeks</h3><div class="sun">${me.sundays.map((s,i)=>`<span class="${s?'y':''}">${s?'✓':'·'}</span>`).join('')}</div><p class="lbl">Present ${n} of 12 Sundays · marked by your class leader</p></div>
+ <div class="card"><h3>I was here</h3><p class="lbl" style="margin:0 0 10px">Tap on Sunday in church and your class leader confirms it.</p><button class="btn" data-msg="Marked present. Your class leader will confirm.">I was here today</button></div>`}
+function worship(){return `<div class="card"><h3>Order of Worship</h3><ul class="os">${svc.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul></div><p class="demo">Sample order. Hymns are entered by the pastor exactly as announced.</p>`}
+function cls(){return `<div class="card"><h3>Class 3 · last three months</h3><p class="lbl" style="margin:0 0 6px">Tithe or Giving only, for the class meeting.</p>${cls3.map(([n,b,g])=>`<div class="row"><div><b style="font-weight:600">${esc(n)}</b><div class="lbl">${b}${g.every(x=>!x)?' · not given in 3 months':''}</div></div><span class="num">${g.map(x=>x?R(x):'<span style="color:var(--warn)">R0</span>').join(' · ')}</span></div>`).join('')}</div>
+ <div class="card"><h3>Needs a visit</h3><div class="row"><span>Bro. Sipho Andrew Zulu</span><span class="tag">Not seen 5 Sundays</span></div></div>`}
+function csf(){const by={};counted.forEach(c=>by[c.t]=(by[c.t]||0)+c.a);const sum=counted.reduce((a,c)=>a+c.a,0);return `
+ <div class="card"><h3>Sunday counting</h3><p class="lbl" style="margin:0 0 10px">Capture each envelope. Members see it on My Giving once you confirm the Sunday.</p>
+ <form id="cf" style="display:grid;gap:8px"><select id="cm" aria-label="Member">${cls3.map(c=>`<option>${esc(c[0])}</option>`).join('')}</select>
+ <select id="ct" aria-label="Type"><option>Tithe</option><option>Working towards a full tithe</option><option>Family Offering</option><option>Thanksgiving</option><option>Membership renewal</option></select>
+ <input class="field" id="ca" type="number" inputmode="decimal" min="1" placeholder="Amount in Rand" aria-label="Amount"><button class="btn" ${confirmed?'disabled':''}>Add envelope</button></form></div>
+ <div class="card"><h3>This Sunday</h3>${counted.length?counted.map(c=>`<div class="row"><span>${esc(c.m)}<div class="lbl">${esc(c.t)}</div></span><span class="num">${R(c.a)}</span></div>`).join(''):'<p class="lbl">No envelopes captured yet.</p>'}
+ ${Object.entries(by).map(([k,v])=>`<div class="row"><span class="lbl">${esc(k)}</span><span class="num">${R(v)}</span></div>`).join('')}
+ <div class="row"><b>Total</b><b class="num">${R(sum)}</b></div>
+ ${counted.length&&!confirmed?'<button class="btn" id="conf" style="width:100%;margin-top:8px">Confirm this Sunday</button>':''}${confirmed?'<p class="tag" style="margin-top:8px">Confirmed. Members thanked in the app.</p>':''}</div>`}
+function desk(){const avg=Math.round(attend.reduce((a,b)=>a+b,0)/attend.length),mx=Math.max(...attend);return `
+ <div class="grid2"><div class="stat"><span class="lbl">On the roll</span><b>${roll}</b></div><div class="stat"><span class="lbl">Average, 8 Sundays</span><b>${avg}</b></div></div>
+ <div class="card" style="margin-top:14px"><h3>Attendance</h3>${attend.map((a,i)=>`<div class="row" style="display:grid;grid-template-columns:62px 1fr 40px"><span class="lbl">Week ${i+1}</span><div class="bar"><i style="width:${a/mx*100}%"></i></div><span class="num">${a}</span></div>`).join('')}<p class="lbl">${Math.round(avg/roll*100)}% of the roll on an average Sunday</p></div>
+ <div class="card"><h3>Stepping up</h3><div class="row"><span>Sis. Mpho Lydia Ndlovu</span><span class="tag">Up 3 months running</span></div><div class="row"><span>Sis. Nomvula Grace Dlamini</span><span class="tag">Up in October</span></div></div>
+ <div class="card"><h3>Pastoral care</h3><div class="row"><span>Bro. Sipho Andrew Zulu</span><span class="lbl">5 Sundays away</span></div><div class="row"><span>Sis. Refilwe Grace Tau</span><span class="lbl">No giving since Sep</span></div><p class="lbl">Seen only by the pastor.</p></div>
+ <div class="card"><h3>What more do you need?</h3><p class="lbl" style="margin:0 0 10px">Tell us which rooms would lighten the work for you and your leaders.</p><a class="btn" style="display:inline-block;text-decoration:none" href="https://wa.me/27766860138?text=Rev.%20Moremi%2C%20for%20Mokone%20One%20we%20would%20also%20like%3A%20">Send on WhatsApp</a><p class="lbl" style="margin:8px 0 0">076 686 0138</p></div>
+ <p class="demo">All figures are sample data.</p>`}
+
+function bind(){
+ document.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{b.textContent=b.dataset.msg;b.disabled=true});
+ const f=$('#cf');if(f)f.onsubmit=e=>{e.preventDefault();const a=parseFloat($('#ca').value);if(!(a>0)){$('#ca').focus();return}counted.push({m:$('#cm').value,t:$('#ct').value,a});$('#body').innerHTML=csf();bind()};
+ const c=$('#conf');if(c)c.onclick=()=>{confirmed=true;$('#body').innerHTML=csf();bind()};
+}
+door();
+}
+</script>
+</body>
+</html>
