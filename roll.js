@@ -45,7 +45,7 @@
       emerg: col(/^Emergency contact/i), local: col(/^Year you joined (?!the AME)/i), bapt: col(/baptised/i), full: col(/^Year you became a full member/i),
       marital: col(/^Marital status/i), wedding: col(/^Wedding date/i), spouse: col(/^Spouse.s details/i), spouseM: col(/^Spouse.s full name/i),
       kids: col(/^Your children under 18/i), adultKids: col(/^Your children aged 18/i), status: col(/^Membership status/i), home: col(/^Home church/i),
-      cls: col(/^Class number/i), iec: col(/IEC/), aux: col(/auxiliaries/i), office: col(/^Current office/i), serve: col(/^Where would you love to serve/i),
+      cls: col(/^(Class|Which class)/i), iec: col(/IEC/), aux: col(/auxiliaries/i), office: col(/^Current office/i), serve: col(/^Where would you love to serve/i),
       profile: col(/service and leadership profile/i), work: col(/^Employment status/i), skills: col(/^Qualifications/i), tithe: col(/tithing/i)
     };
     const giftCols = GIFTS.map(g => col(new RegExp('^' + g, 'i')));
