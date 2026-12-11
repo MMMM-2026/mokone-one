@@ -51,9 +51,9 @@ button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible,sele
 </style>
 <aside class="side">
   <h2>One door, many rooms</h2>
-  <p>Prepared for M.M. Mokone Memorial AME Church, Pimville. A church app built for AME congregations. Each person signs in with a private code and sees only their own rooms. The members in this demo are invented; your own roll goes in once we agree.</p>
+  <p>Prepared for M.M. Mokone Memorial AME Church, Pimville. A church app built for AME congregations. The roll comes from the church's membership survey. Members sign in with their mobile number and date of birth and see only their own details; the pastor opens the whole roll with the pastor's key.</p>
   <ul>
-    <li><i class="dot">1</i><div><b>The front door</b><span>Your church emblem and name, a private code for every member, and each person's name watermarked on every screen.</span></div></li>
+    <li><i class="dot">1</i><div><b>The front door</b><span>Your church emblem and name, members sign in with their mobile number and date of birth, and each person's name watermarked on every screen.</span></div></li>
     <li><i class="dot">2</i><div><b>The Roll</b><span>Members, classes, auxiliaries and households, using Discipline categories: Full, New, Preparatory and Affiliated.</span></div></li>
     <li><i class="dot">3</i><div><b>My Giving</b><span>The CSF captures giving and each member sees their own record by month, R0 months included.</span></div></li>
     <li><i class="dot">4</i><div><b>My Walk</b><span>Sunday attendance that gives the Quarterly Conference a true average.</span></div></li>
@@ -115,6 +115,23 @@ select,.field{width:100%;font:16px Figtree,sans-serif;padding:11px;border-radius
 .os b{display:block}.os span{color:var(--soft);font-size:15px}
 </style>
 
+<style>
+.svy{display:inline-block;border:2px solid #e9cf7a;color:#fff;text-decoration:none;border-radius:999px;padding:12px 20px;font-weight:600;font-size:15px;line-height:1.3;background:#ffffff14;max-width:320px}
+.sf{display:grid;gap:12px;width:100%;max-width:300px;margin-top:18px;text-align:left}.sf label{display:grid;gap:6px;font-size:14px;color:#f1e3d6}.sf .big{justify-self:center}
+.field2{font:600 18px Figtree,sans-serif;padding:12px;border-radius:12px;border:2px solid #e9cf7a;background:#00000030;color:#fff;width:100%;min-height:48px;color-scheme:dark}
+.sf label.chk{display:flex;align-items:center;gap:10px}.chk input{width:22px;height:22px;accent-color:#e9cf7a}
+.alt{margin-top:26px;padding-top:18px;border-top:1px solid #ffffff33;width:100%;max-width:320px}.alt p{margin:0 0 10px}
+.tiny{font-size:13px;color:#e9d6c8;margin:10px 0 0!important}
+.alt2{margin:18px 0 0;display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.lnk{background:none;border:0;color:#e9cf7a;text-decoration:underline;font-size:15px;min-height:44px;padding:0 10px}
+.nf{margin-top:14px;background:#00000040;border:1px solid #ffffff40;border-radius:14px;padding:14px;max-width:320px;text-align:left}.nf p{font-size:14px;color:#f1e3d6}.nf .btn{display:inline-block;text-decoration:none;background:var(--gold);color:#2a1a0e}
+.mrow{display:grid;gap:2px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 2px;color:var(--ink);min-height:44px;font-size:15px}
+.warnc{border-color:var(--warn)}.warnc h3{color:var(--warn)}
+.nfl{margin-top:10px;padding:8px 12px;border-radius:12px;background:light-dark(#fbeee4,#3a2217)}.nfl p{margin:4px 0;font-size:14px;color:var(--warn)}
+.rv{text-align:right;font-weight:600;overflow-wrap:anywhere}.rv a{color:var(--wine2)}
+a.ghost{display:inline-block;text-decoration:none}
+</style>
+<script src="roll.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -142,8 +159,8 @@ let pal='Mokone purple';
 function setPal(n){if(!pals[n])n='Mokone purple';pal=n;const r=document.documentElement.style,[a,b,c,d]=pals[n];r.setProperty('--wine',a);r.setProperty('--wine2',b);r.setProperty('--d1',c);r.setProperty('--d2',d);const p=document.getElementById('pal');if(p)p.innerHTML='<span>Choose your colours:</span>'+Object.keys(pals).map(k=>`<button data-p="${k}" aria-pressed="${k===pal}" aria-label="${k}" title="${k}" style="background:${pals[k][2]}"></button>`).join('');document.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>setPal(x.dataset.p))}
 let me=null,tab='home',counted=[],confirmed=false,warned=false;
 
-const ic={home:'<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>',give:'<path d="M4 7h16v12H4zM4 11h16M12 7v12"/>',walk:'<path d="M5 4h14v16H5zM9 9h6M9 13h6"/>',worship:'<path d="M12 3v18M7 8h10"/>',cls:'<path d="M8 11a3 3 0 100-6 3 3 0 000 6zm8 0a3 3 0 100-6 3 3 0 000 6zM2 20c0-4 3-6 6-6s6 2 6 6M14 14c3 0 8 1 8 6"/>',csf:'<path d="M4 6h16v4H4zM6 10v10h12V10M10 14h4"/>',desk:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
-const tabsFor=r=>{const t=[['home','Home'],['give','My Giving'],['walk','My Walk'],['worship','Worship']];
+const ic={roll:'<path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h4"/>',home:'<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>',give:'<path d="M4 7h16v12H4zM4 11h16M12 7v12"/>',walk:'<path d="M5 4h14v16H5zM9 9h6M9 13h6"/>',worship:'<path d="M12 3v18M7 8h10"/>',cls:'<path d="M8 11a3 3 0 100-6 3 3 0 000 6zm8 0a3 3 0 100-6 3 3 0 000 6zM2 20c0-4 3-6 6-6s6 2 6 6M14 14c3 0 8 1 8 6"/>',csf:'<path d="M4 6h16v4H4zM6 10v10h12V10M10 14h4"/>',desk:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
+const tabsFor=r=>{if(me&&me.real&&r==='pastor')return [['roll','Roll'],['desk','Desk']];const t=[['home','Home'],['give','My Giving'],['walk','My Walk'],['worship','Worship']];
  if(r==='leader'||r==='pastor')t.push(['cls','My Class']);if(r==='csf'||r==='pastor')t.push(['csf','CSF']);if(r==='pastor')t.push(['desk','Desk']);return t};
 
 function door(){
@@ -165,29 +182,130 @@ function door(){
 </svg>
  <h1>M.M. Mokone Memorial</h1><div class="sub">African Methodist Episcopal Church · Pimville</div>
  <blockquote>"I was glad when they said unto me, Let us go into the house of the LORD." Psalm 122:1</blockquote>
- <button class="big" id="in">Come in</button></div></section><div class="demo" style="background:var(--d2);color:#e9cf7a">Prepared for Rev. Nonkosi Mawisa · sample members</div>`;
- $('#in').onclick=signin;setPal(pal);
+ <button class="big" id="in">Come in</button><p style="margin:18px 0 0">${svy('Not on the roll yet? Complete the membership survey')}</p></div></section><div class="demo" style="background:var(--d2);color:#e9cf7a">Prepared for Rev. Nonkosi Mawisa<span id="ri"></span></div>`;
+ $('#in').onclick=signin;setPal(pal);getRoll().then(r=>{const e=$('#ri');if(e)e.textContent=' · roll updated '+fmt(r.updated)}).catch(()=>{});
 }
+/* ---- The real roll: from the membership survey ---- */
+const CH={"app": "Mokone One", "church": "M.M. Mokone Memorial", "short": "Mokone Memorial", "place": "Pimville", "survey": "https://forms.cloud.microsoft/r/iAD0ny22wW", "url": "https://mmmm-2026.github.io/mokone-one", "repo": "mokone-one", "pastor": "Rev. N.S. Mawisa", "close": "\"I was glad when they said unto me, Let us go into the house of the LORD.\" Psalm 122:1"};
+let ROLL=null,PR=null,rq='',rc='',rsel=null;
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fmt=d=>{if(!d)return '';const[y,m,dd]=d.split('-').map(Number);return dd+' '+MON[m-1]+' '+y};
+const todayISO=()=>{const t=new Date();return new Date(t.getTime()-t.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+async function getRoll(force){if(ROLL&&!force)return ROLL;const r=await fetch('roll.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('roll');ROLL=await r.json();return ROLL}
+const svy=(t,cls)=>`<a class="${cls||'svy'}" href="${CH.survey}" target="_blank" rel="noopener">${t||'Complete the membership survey'}</a>`;
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const KEYNAME=CH.repo+'-pastor-key';
+
 function signin(){
- $('#screen').innerHTML=`<section class="door"><h1 style="font-size:30px">Enter your code</h1><p class="sub">Your pastor sends each member a private code</p>
- <form id="f"><input class="inp" id="code" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Your code"><div class="err" id="err"></div><button class="big">Open</button></form>
- <p style="margin-top:22px;font-size:14px;color:#f1e3d6">Try the demo as:</p><div class="codes">
- ${Object.entries(users).map(([c,u])=>`<button class="chip" data-c="${c}">${({member:'Member',leader:'Class leader',csf:'CSF',pastor:'Pastor'})[u.role]} · ${c}</button>`).join('')}</div></section>`;
- $('#f').onsubmit=e=>{e.preventDefault();go($('#code').value.trim())};
- document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>go(b.dataset.c));
+ $('#screen').innerHTML=`<section class="door" style="justify-content:flex-start;padding-top:36px"><h1 style="font-size:30px">Sign in</h1><p class="sub">Use the mobile number and date of birth you gave in the membership survey</p>
+ <form id="f" class="sf"><label>Mobile number<input class="field2" id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="071 234 5678" required></label>
+ <label>Date of birth<input class="field2" id="db" type="date" required min="1900-01-01" max="${todayISO()}"></label>
+ <div class="err" id="err" role="alert"></div><button class="big" id="go">Open</button></form>
+ <div id="nf"></div>
+ <div class="alt"><p><b>Not on the roll yet?</b></p>${svy()}<p class="tiny">One form per adult member. Parents complete it for their children under 18.</p></div>
+ <p class="alt2"><button class="lnk" id="pd">Pastor's Desk</button><button class="lnk" id="sm">Sample rooms</button><button class="lnk" id="bk">Back</button></p>
+ <div id="smp"></div></section>`;
+ $('#f').onsubmit=async e=>{e.preventDefault();const b=$('#go');b.disabled=true;b.textContent='Opening…';$('#err').textContent='';$('#nf').innerHTML='';
+  try{const r=await getRoll(true),m=await RollKit.openMember(r,$('#ph').value,$('#db').value);
+   if(!m){if(!RollKit.phone($('#ph').value)){$('#err').textContent='Please enter a 10-digit mobile number, for example 071 234 5678.'}else{$('#nf').innerHTML=`<div class="nf"><b>We could not find you on the roll.</b><p>Check that the number and date of birth are the ones you gave in the survey. If you have not completed the survey, please do it now. If you completed it recently, your name appears once the new responses are added.</p>${svy('Complete the membership survey','btn')}</div>`}}
+   else{me={name:m.name,role:'member',real:true,m,cls:m.cls||'To be confirmed',aux:m.aux.join(', ')||'None given',status:m.status,band:'',give:null,sundays:null};tab='home';warned=false;$('#wm').textContent=(me.name+'   ').repeat(400);app();return}
+  }catch(x){$('#err').textContent='The roll could not be opened. Check your connection and try again.'}
+  b.disabled=false;b.textContent='Open'};
+ $('#bk').onclick=door;
+ $('#sm').onclick=()=>{$('#smp').innerHTML=`<p style="margin-top:10px;font-size:14px;color:#f1e3d6">Sample rooms, with invented members:</p><div class="codes">${Object.entries(users).map(([c,u])=>`<button class="chip" data-c="${c}">${({member:'Member',leader:'Class leader',csf:'CSF',pastor:'Pastor'})[u.role]} · ${c}</button>`).join('')}</div>`;document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>go(b.dataset.c))};
+ $('#pd').onclick=pastorIn;
+}
+function pastorIn(){
+ const saved=ls.get(KEYNAME);
+ $('#screen').innerHTML=`<section class="door" style="justify-content:flex-start;padding-top:36px"><h1 style="font-size:30px">Pastor's Desk</h1><p class="sub">The whole roll opens only with the pastor's key</p>
+ <form id="pf" class="sf"><label>Pastor's key<input class="field2" id="pk" type="password" autocomplete="current-password" required value=""></label>
+ <label class="chk"><input type="checkbox" id="keep" ${saved?'checked':''}> Keep me signed in on this phone</label>
+ <div class="err" id="err" role="alert"></div><button class="big" id="go">Open the roll</button></form>
+ <p class="alt2"><button class="lnk" id="bk">Back</button></p></section>`;
+ $('#bk').onclick=signin;
+ const open=async k=>{const b=$('#go');b.disabled=true;b.textContent='Opening…';$('#err').textContent='';
+  try{const r=await getRoll(true),p=await RollKit.openPastor(r,k);
+   if(!p){$('#err').textContent='That key does not open the roll.';ls.set(KEYNAME,null)}
+   else{PR=p;ls.set(KEYNAME,$('#keep').checked?k:null);const pm=p.members.find(m=>m.pastor);me={name:pm?pm.name:CH.pastor,role:'pastor',real:true,pass:k,cls:'Pastor in charge',aux:'Ex officio, all boards',status:'Pastor'};tab='roll';rsel=null;rq='';rc='';warned=false;$('#wm').textContent=(me.name+'   ').repeat(400);app();return}
+  }catch(x){$('#err').textContent='The roll could not be opened. Check your connection and try again.'}
+  b.disabled=false;b.textContent='Open the roll'};
+ $('#pf').onsubmit=e=>{e.preventDefault();open($('#pk').value)};
+ if(saved){$('#pk').value=saved;open(saved)}
 }
 function go(c){if(!users[c]){$('#err').textContent='That code is not on the roll. Please check with the church office.';return}
  me=users[c];tab='home';warned=false;$('#wm').textContent=(me.name+'   ').repeat(400);app()}
+
+const row=(a,b)=>b?`<div class="row"><span class="lbl">${esc(a)}</span><b class="rv">${b}</b></div>`:'';
+const T=v=>v?esc(v):'';
+const list=a=>a&&a.length?a.map(esc).join('<br>'):'';
+function homeReal(){const m=me.m;return `
+ <div class="card"><div class="lbl">${esc(CH.church)}</div><h3 style="font-size:24px;margin-top:4px">Welcome, ${esc(m.name)}</h3><p class="lbl" style="margin:0">You are on the roll. Notices from your pastor will appear here.</p></div>
+ <div class="card"><h3>Your place</h3>${row('Class',m.cls?T(m.cls):'To be confirmed by the pastor')}${row('Membership',`<span class="tag">${T(m.status)}</span>`)}${row('Auxiliaries',list(m.aux)||'None given')}${row('Office',list(m.office))}${row('Would love to serve',list(m.serve))}</div>
+ <div class="card"><h3>My details</h3>${row('Mobile',T(m.mobile))}${row('WhatsApp',T(m.whatsapp))}${row('Email',T(m.email))}${row('Address',T(m.address))}${row('Date of birth',fmt(m.dob))}${row('Baptised',T(m.baptised))}${row('Joined the AME Church',T(m.ameYear))}${row('Joined '+CH.short,T(m.localYear))}${row('Full member since',T(m.fullYear))}${row('Marital status',T(m.marital))}${row('Children under 18',list(m.kids))}${row('Favourite scripture',T(m.scripture))}${row('Favourite hymn',T(m.hymn))}
+ <p class="lbl" style="margin:12px 0 10px">Something to correct? Complete the survey again with the same mobile number and date of birth. Your latest answers replace the old ones.</p>${svy('Update my details','ghost')}</div>`}
+function gStars(m){return RollKit.GIFTS.filter(g=>m.gifts[g]>=5)}
+function bdays(mem){const t=todayISO(),M=+t.slice(5,7),N=M%12+1;return mem.filter(m=>m.dob&&[M,N].includes(+m.dob.slice(5,7))).sort((a,b)=>((+a.dob.slice(5,7)-M+12)%12)-((+b.dob.slice(5,7)-M+12)%12)||a.dob.slice(8).localeCompare(b.dob.slice(8)))}
+function counts(mem,f){const o={};mem.forEach(m=>[].concat(f(m)).forEach(k=>{if(k)o[k]=(o[k]||0)+1}));return Object.entries(o).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],undefined,{numeric:true}))}
+function bars(e){const mx=Math.max(1,...e.map(x=>x[1]));return e.map(([k,v])=>`<div class="row" style="display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 32px"><span>${esc(k)}</span><div class="bar"><i style="width:${v/mx*100}%"></i></div><span class="num">${v}</span></div>`).join('')}
+function rollTab(){const all=PR.members;if(rsel!=null)return sheet(all[rsel]);const mem=all.filter(m=>!m.pastor),st=s=>mem.filter(m=>m.status===s).length,chk=all.filter(m=>m.flags.length),nc=mem.filter(m=>!m.cls),bd=bdays(all);
+ const classes=[...new Set(all.map(m=>m.cls).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ return `<div class="grid2"><div class="stat"><span class="lbl">On the roll</span><b>${mem.length}</b></div><div class="stat"><span class="lbl">Full Members</span><b>${st('Full Member')}</b></div><div class="stat"><span class="lbl">New Members</span><b>${st('New Member')}</b></div><div class="stat"><span class="lbl">Preparatory</span><b>${st('Preparatory Member')}</b></div></div>
+ <p class="lbl" style="margin:8px 2px 14px">Affiliated ${st('Affiliated Member')} · from the membership survey · updated ${fmt(PR.updated)}. The pastor is listed but not counted.</p>
+ ${chk.length?`<div class="card warnc"><h3>Please check</h3>${chk.map(m=>`<button class="mrow" data-i="${all.indexOf(m)}"><b>${esc(m.name)}</b>${m.flags.map(f=>`<span class="lbl">${esc(f)}</span>`).join('')}</button>`).join('')}</div>`:''}
+ <div class="card"><h3>The roll</h3><input class="field" id="rs" type="search" placeholder="Search a name, number or area" value="${esc(rq)}" aria-label="Search the roll"><select id="rcl" style="margin-top:8px" aria-label="Class"><option value="">All classes</option>${classes.map(c=>`<option ${c===rc?'selected':''}>${esc(c)}</option>`).join('')}<option value="-" ${rc==='-'?'selected':''}>Class to be confirmed</option></select><div id="rl" style="margin-top:6px">${rlist()}</div></div>
+ ${nc.length?`<div class="card"><h3>To be placed in a class</h3><p class="lbl" style="margin:0 0 6px">They answered "I do not know my class".</p>${nc.map(m=>`<button class="mrow" data-i="${all.indexOf(m)}"><b>${esc(m.name)}</b><span class="lbl">${esc(m.address||'')}</span></button>`).join('')}</div>`:''}
+ <div class="card"><h3>Classes</h3>${bars(counts(mem,m=>m.cls||'To be confirmed'))}</div>
+ <div class="card"><h3>Auxiliaries</h3>${bars(counts(mem,m=>m.aux.length?m.aux:'None'))}</div>
+ <div class="card"><h3>Birthdays this month and next</h3>${bd.length?bd.map(m=>`<div class="row"><span>${esc(m.name)}</span><b>${+m.dob.slice(8)} ${MON[+m.dob.slice(5,7)-1]}</b></div>`).join(''):'<p class="lbl">None on the roll yet.</p>'}</div>
+ <div class="card"><h3>Gifts on the roll</h3><p class="lbl" style="margin:0 0 6px">Members who answered "Definitely true".</p>${bars(RollKit.GIFTS.map(g=>[g,mem.filter(m=>m.gifts[g]>=5).length]))}</div>
+ <div class="card"><h3>Where members would love to serve</h3>${bars(counts(mem,m=>m.serve))}</div>`}
+function rlist(){const all=PR.members,q=rq.toLowerCase().replace(/\s/g,'');const hit=all.filter(m=>(!rc||(rc==='-'?!m.cls:m.cls===rc))&&(!q||(m.name+m.mobile+m.whatsapp+m.address+m.email).toLowerCase().replace(/\s/g,'').includes(q)));
+ return hit.length?hit.map(m=>`<button class="mrow" data-i="${all.indexOf(m)}"><b>${esc(m.name)}${m.pastor?' <span class="tag">Pastor</span>':''}</b><span class="lbl">${esc([m.cls||'Class to be confirmed',m.status,m.mobile].filter(Boolean).join(' · '))}</span></button>`).join(''):'<p class="lbl">No one matches.</p>'}
+function sheet(m){const tel=m.mobile?`<a href="tel:${m.mobile}">${m.mobile}</a>`:'',wa=n=>`<a href="https://wa.me/27${n.slice(1)}">${n}</a>`;return `
+ <button class="ghost" id="back" style="margin-bottom:12px">Back to the roll</button>
+ <div class="card"><h3 style="font-size:24px">${esc(m.name)}</h3><p style="margin:4px 0 0"><span class="tag">${T(m.status)}</span> <span class="tag">${m.cls?T(m.cls):'Class to be confirmed'}</span></p>
+ ${m.flags.length?`<div class="nfl">${m.flags.map(f=>`<p>${esc(f)}</p>`).join('')}</div>`:''}</div>
+ <div class="card"><h3>Contact</h3>${row('Mobile',tel)}${row('WhatsApp',m.whatsapp?wa(m.whatsapp):(m.mobile?wa(m.mobile):''))}${row('Email',m.email?`<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>`:'')}${row('Address',T(m.address))}${row('Emergency contact',T(m.emergency))}</div>
+ <div class="card"><h3>Household</h3>${row('Date of birth',m.dob?fmt(m.dob)+(m.age!=null?' · '+m.age:''):'')}${row('Gender',T(m.gender))}${row('Marital status',T(m.marital))}${row('Wedding date',fmt(m.wedding))}${row('Spouse',T(m.spouse))}${row('Spouse on the roll',T(m.spouseMember))}${row('Children under 18',list(m.kids))}${row('Children 18 and over, not members',list(m.adultKids))}</div>
+ <div class="card"><h3>In the church</h3>${row('Baptised',T(m.baptised))}${row('Joined the AME Church',T(m.ameYear))}${row('Joined '+CH.short,T(m.localYear))}${row('Full member since',T(m.fullYear))}${row('Home church',T(m.homeChurch))}${row('Auxiliaries',list(m.aux))}${row('Office',list(m.office))}${row('Would love to serve',list(m.serve))}${row('Service and leadership',T(m.profile))}${row('Practises tithing',T(m.tithing))}${row('Registered to vote',T(m.iec))}</div>
+ <div class="card"><h3>Gifts</h3>${RollKit.GIFTS.map(g=>`<div class="row" style="display:grid;grid-template-columns:minmax(0,1.4fr) 1fr 22px"><span>${g}</span><div class="bar"><i style="width:${(m.gifts[g]||0)*20}%"></i></div><span class="num">${m.gifts[g]||''}</span></div>`).join('')}<p class="lbl" style="margin:6px 0 0">5 is "Definitely true".</p></div>
+ <div class="card"><h3>Work and favourites</h3>${row('Employment',T(m.work))}${row('Qualifications and skills',T(m.skills))}${row('Favourite scripture',T(m.scripture))}${row('Favourite hymn',T(m.hymn))}</div>`}
+function deskReal(){const mem=PR.members.filter(m=>!m.pastor);const msg=`*Annual Membership Survey*\n\nGreetings to all members of ${CH.church} AME Church, ${CH.place}.\n\nPlease complete our membership survey so that our church roll is correct and your pastor and class leader can care for you well. It takes about 8 minutes:\n${CH.survey}\n\nOne form per adult member. Parents, please complete it for your children under 18. If you have already completed it, you can now open ${CH.app}:\n${CH.url}\n\n${CH.close}\n\n${CH.pastor}\nPastor`;return `
+ <div class="grid2"><div class="stat"><span class="lbl">On the roll</span><b>${mem.length}</b></div><div class="stat"><span class="lbl">Roll updated</span><b style="font-size:18px">${fmt(PR.updated)}</b></div></div>
+ <div class="card" style="margin-top:14px"><h3>Invite those not yet on the roll</h3><p class="lbl" style="margin:0 0 10px">Send the survey to your WhatsApp groups. Members who have completed it can sign in with their mobile number and date of birth.</p><a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Share on WhatsApp</a></div>
+ <div class="card"><h3>Add new responses</h3><p class="lbl" style="margin:0 0 10px">In Microsoft Forms open Responses, choose Open in Excel and save the file. Choose it here. All responses are read again, so corrections come in too.</p><input type="file" id="xf" accept=".xlsx,.xls,.csv" class="field" aria-label="Survey responses file"><div id="xo"></div></div>
+ <div class="card"><h3>What more do you need?</h3><p class="lbl" style="margin:0 0 10px">Tell us which rooms would lighten the work for you and your leaders.</p><a class="btn" style="display:inline-block;text-decoration:none" href="https://wa.me/27766860138?text=${encodeURIComponent('Rev. Moremi, for '+CH.app+' we would also like: ')}">Send on WhatsApp</a><p class="lbl" style="margin:8px 0 0">076 686 0138</p></div>
+ <p class="demo">Giving, attendance and the CSF room are in the Sample rooms until your figures go in.</p>`}
+function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.append(s)})}
+async function addResponses(file){const o=$('#xo');o.innerHTML='<p class="lbl">Reading the responses…</p>';
+ try{await loadXLSX();const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:null});
+  if(!rows.length||!rows[0].some(h=>/First names/i.test(String(h||''))))throw new Error('This file does not look like the membership survey responses.');
+  const mem=RollKit.parse(rows,{today:todayISO()});o.innerHTML=`<p class="lbl">Locking the roll for ${mem.length} members. This can take a minute…</p>`;
+  const nr=await RollKit.build(mem,me.pass,{church:CH.church}),old=new Set(PR.members.map(m=>m.mobile+'|'+m.dob)),added=mem.filter(m=>!old.has(m.mobile+'|'+m.dob)),chk=mem.filter(m=>m.flags.length).length;
+  const url=URL.createObjectURL(new Blob([JSON.stringify(nr)],{type:'application/json'}));
+  o.innerHTML=`<div class="row"><span>On the new roll</span><b>${mem.filter(m=>!m.pastor).length}</b></div><div class="row"><span>New since ${fmt(PR.updated)}</span><b>${added.length}</b></div>${added.length?`<p class="lbl">${added.map(m=>esc(m.name)).join(', ')}</p>`:''}<div class="row"><span>To check</span><b>${chk}</b></div>
+  <a class="btn" style="display:inline-block;text-decoration:none;margin-top:10px" href="${url}" download="roll.json">Download roll.json</a>
+  <p class="lbl" style="margin:10px 0 0">To publish it for everyone: on GitHub open <b>mmmm-2026/${CH.repo}</b>, choose <b>Add file</b>, then <b>Upload files</b>, drop in roll.json and choose <b>Commit changes</b>. The app shows the new roll within a few minutes.</p>
+  <button class="ghost" id="pv" style="margin-top:10px">Preview the new roll here</button>`;
+  $('#pv').onclick=async()=>{ROLL=nr;PR=await RollKit.openPastor(nr,me.pass);tab='roll';rsel=null;app()};
+ }catch(x){o.innerHTML=`<p class="lbl" style="color:var(--warn)">${esc(x&&x.message||'The file could not be read.')}</p>`}}
+function bindReal(){
+ document.querySelectorAll('.mrow').forEach(b=>b.onclick=()=>{rsel=+b.dataset.i;$('#body').innerHTML=rollTab();$('#body').scrollTop=0;bindReal()});
+ const bk=$('#back');if(bk)bk.onclick=()=>{rsel=null;$('#body').innerHTML=rollTab();bindReal()};
+ const rs=$('#rs');if(rs)rs.oninput=()=>{rq=rs.value;$('#rl').innerHTML=rlist();bindReal()};
+ const cl=$('#rcl');if(cl)cl.onchange=()=>{rc=cl.value;$('#rl').innerHTML=rlist();bindReal()};
+ const xf=$('#xf');if(xf)xf.onchange=()=>{if(xf.files[0])addResponses(xf.files[0])};
+}
 
 function app(){
  const t=tabsFor(me.role);
  $('#screen').innerHTML=`<header class="top"><div><small>Mokone One</small><h2>${esc(me.name)}</h2></div><button class="out" id="out">Close door</button></header><div class="kente"></div>
  <div class="body" id="body"></div>
  <nav class="tabs">${t.map(([k,l])=>`<button data-t="${k}" aria-current="${k===tab}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">${ic[k]}</svg>${l}</button>`).join('')}</nav>`;
- $('#out').onclick=()=>{me=null;door()};
+ $('#out').onclick=()=>{me=null;PR=null;rsel=null;door()};
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;app()});
- $('#body').innerHTML=({home,give,walk,worship,cls,csf,desk})[tab]();
- bind();
+ $('#body').innerHTML=({home:me.m?homeReal:home,give,walk,worship,cls,csf,desk:me.real?deskReal:desk,roll:rollTab})[tab]();
+ bind();bindReal();
  if(!warned){warned=true;const m=document.createElement('div');m.className='modal';m.innerHTML=`<div><h3 style="color:var(--wine2);margin-bottom:8px">For members only</h3><p>What you read here belongs to Mokone Memorial. Please read it in the app and keep it among the members.</p><button class="btn" id="ok">I understand</button></div>`;$('#phone').append(m);$('#ok').onclick=()=>m.remove()}
 }
 function home(){return `
@@ -196,11 +314,11 @@ function home(){return `
  <div class="card"><h3>Your place</h3><div class="row"><span>Class</span><b>${esc(me.cls)}</b></div><div class="row"><span>Auxiliary</span><b>${esc(me.aux)}</b></div><div class="row"><span>Membership</span><span class="tag">${esc(me.status)}</span></div></div>
  <div class="card"><h3>Coming up</h3><div class="row"><span>Tuesday Bible Study</span><b>18h00</b></div><div class="row"><span>Holy Communion</span><b>3 January</b></div><div class="row"><span>Quarterly Conference</span><b>17 January</b></div>
  <p class="lbl" style="margin:10px 0 0">Communion Sunday: Family Offering envelope ready, Bible, hymn book and white attire.</p></div>`}
-function give(){if(!me.give)return `<div class="card"><h3>My Giving</h3><p class="lbl" style="margin:0">Your own giving shows here once the CSF captures it. Open the Desk to see a member's view, or sign in with code 1001.</p></div>`;const tot=me.give.reduce((a,b)=>a+b,0),mx=Math.max(...me.give);return `
+function give(){if(!me.give)return `<div class="card"><h3>My Giving</h3><p class="lbl" style="margin:0">Your own giving shows here once the CSF captures it. ${me.real?'':"Open the Desk to see a member's view, or sign in with code 1001."}</p></div>`;const tot=me.give.reduce((a,b)=>a+b,0),mx=Math.max(...me.give);return `
  <div class="card"><span class="tag">${esc(me.band)}</span><div class="grid2" style="margin-top:12px"><div class="stat"><span class="lbl">2026 so far</span><b>${R(tot)}</b></div><div class="stat"><span class="lbl">Months with R0</span><b>${me.give.filter(x=>!x).length}</b></div></div></div>
  <div class="card"><h3>By month</h3>${me.give.map((v,i)=>`<div class="row" style="display:grid;grid-template-columns:40px 1fr 70px"><span>${months[i]}</span><div class="bar"><i style="width:${v/mx*100}%"></i></div><span class="num" style="color:${v?'inherit':'var(--warn)'}">${R(v)}</span></div>`).join('')}</div>
  <div class="card"><h3>My envelope</h3><p class="lbl" style="margin:0 0 10px">Gave by EFT or card? Complete your digital envelope; no paper envelope needed. Use your member number as the bank reference.</p><button class="btn" data-msg="Digital envelope received. Thank you. 2 Corinthians 9:7">Complete digital envelope</button></div>`}
-function walk(){if(!me.sundays)return `<div class="card"><h3>My Walk</h3><p class="lbl" style="margin:0">Members see their Sunday attendance here. Sign in with code 1001 to see a member's view.</p></div>`;const n=me.sundays.filter(Boolean).length;return `
+function walk(){if(!me.sundays)return `<div class="card"><h3>My Walk</h3><p class="lbl" style="margin:0">Members see their Sunday attendance here. ${me.real?'Your class leader marks it.':"Sign in with code 1001 to see a member's view."}</p></div>`;const n=me.sundays.filter(Boolean).length;return `
  <div class="card"><h3>Sundays, last 12 weeks</h3><div class="sun">${me.sundays.map((s,i)=>`<span class="${s?'y':''}">${s?'✓':'·'}</span>`).join('')}</div><p class="lbl">Present ${n} of 12 Sundays · marked by your class leader</p></div>
  <div class="card"><h3>I was here</h3><p class="lbl" style="margin:0 0 10px">Tap on Sunday in church and your class leader confirms it.</p><button class="btn" data-msg="Marked present. Your class leader will confirm.">I was here today</button></div>`}
 function worship(){return `<div class="card"><h3>Order of Worship</h3><ul class="os">${svc.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul></div><p class="demo">Sample order. Hymns are entered by the pastor exactly as announced.</p>`}
