@@ -84,6 +84,10 @@
       if (m.status === 'Affiliated Member' && !clean(g('home'))) flags.push('Affiliated Member, but no home church given.');
       if (/^(\d{4})/.test(m.fullYear) && /^\d{4}/.test(m.ameYear) && +m.fullYear.slice(0, 4) < +m.ameYear.slice(0, 4)) flags.push('Became a full member before joining the AME Church, by the years given.');
       m.flags = flags;
+      /* the same person completing again with a corrected date of birth: same mobile, first name and surname */
+      const same = m.mobile && out.find(x => x.mobile === m.mobile && x.surname.toLowerCase() === m.surname.toLowerCase() && x.first.split(' ')[0].toLowerCase() === m.first.split(' ')[0].toLowerCase() && x.dob !== m.dob);
+      if (same && same.rid < m.rid) { m.flags.push('Completed the survey again with a different date of birth (' + (same.dob || 'none') + ' before); the latest answers are used.'); out[out.indexOf(same)] = m; if (m.dob) seen.set(m.mobile + '|' + m.dob, m); continue; }
+      if (same) continue;
       const key = m.mobile + '|' + m.dob;
       if (m.mobile && m.dob && seen.has(key)) { const prev = seen.get(key); if (prev.rid < m.rid) { m.flags.push('Completed the survey more than once; the latest answers are used.'); out[out.indexOf(prev)] = m; seen.set(key, m); } continue; }
       if (m.mobile && m.dob) seen.set(key, m);

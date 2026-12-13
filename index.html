@@ -133,7 +133,7 @@ a.ghost{display:inline-block;text-decoration:none}
 .tl{list-style:none;margin:0;padding:0}.tl li{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.tl li:first-child{border-top:0}
 .tl .tm{font-weight:700;font-variant-numeric:tabular-nums;color:var(--wine2)}.tl b{display:block}.tl span{color:var(--soft);font-size:15px}
 .tl li.now{background:light-dark(#f8f1e4,#2f2026);border-radius:12px;padding:10px 8px;margin:0 -8px;border-top-color:transparent}.tl em{display:inline-block;margin-top:4px;font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--wine);border-radius:999px;padding:2px 10px}
-textarea.field{resize:vertical;font:16px Figtree,sans-serif}.svh{border:2px solid var(--gold)}
+a.btn{text-decoration:none;display:inline-block}textarea.field{resize:vertical;font:16px Figtree,sans-serif}.svh{border:2px solid var(--gold)}
 </style>
 <script src="roll.js"></script>
 <script>
@@ -203,7 +203,7 @@ const KEYNAME=CH.repo+'-pastor-key';
 function signin(){
  $('#screen').innerHTML=`<section class="door" style="justify-content:flex-start;padding-top:36px"><h1 style="font-size:30px">Sign in</h1><p class="sub">Use the mobile number and date of birth you gave in the membership survey</p>
  <form id="f" class="sf"><label>Mobile number<input class="field2" id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="071 234 5678" required></label>
- <label>Date of birth<input class="field2" id="db" type="date" required min="1900-01-01" max="${todayISO()}"></label>
+ <label>Date of birth<input class="field2" id="db" type="date" required min="1900-01-01" max="${+todayISO().slice(0,4)+1}-12-31"></label>
  <div class="err" id="err" role="alert"></div><button class="big" id="go">Open</button></form>
  <div id="nf"></div>
  <div class="alt"><p><b>Not on the roll yet?</b></p>${svy()}<p class="tiny">One form per adult member. Parents complete it for their children under 18.</p></div>
@@ -242,7 +242,8 @@ function go(c){if(!users[c]){$('#err').textContent='That code is not on the roll
 const row=(a,b)=>b?`<div class="row"><span class="lbl">${esc(a)}</span><b class="rv">${b}</b></div>`:'';
 const T=v=>v?esc(v):'';
 const list=a=>a&&a.length?a.map(esc).join('<br>'):'';
-function homeReal(){const m=me.m;return `
+function dobCard(m){if(!m.dob||m.dob<=todayISO())return '';return `<div class="card" style="border:2px solid var(--warn)"><h3>Please correct your date of birth</h3><p style="margin:0 0 8px">Your survey gives your date of birth as <b>${esc(fmt(m.dob))}</b>, which is still to come. Please complete the survey again with the same mobile number and your correct date of birth. Your new answers replace the old ones, and from then on you sign in with your correct date.</p>${svy('Correct my date of birth','btn')}</div>`}
+function homeReal(){const m=me.m;return dobCard(m)+`
  <div class="card"><div class="lbl">${esc(CH.church)}</div><h3 style="font-size:24px;margin-top:4px">Welcome, ${esc(m.name)}</h3><p class="lbl" style="margin:0">You are on the roll. Notices from your pastor will appear here.</p></div>
  <div class="card"><h3>Your place</h3>${row('Class',m.cls?T(m.cls):'To be confirmed by the pastor')}${row('Membership',`<span class="tag">${T(m.status)}</span>`)}${row('Auxiliaries',list(m.aux)||'None given')}${row('Office',list(m.office))}${row('Would love to serve',list(m.serve))}</div>
  <div class="card"><h3>My details</h3>${row('Mobile',T(m.mobile))}${row('WhatsApp',T(m.whatsapp))}${row('Email',T(m.email))}${row('Address',T(m.address))}${row('Date of birth',fmt(m.dob))}${row('Baptised',T(m.baptised))}${row('Joined the AME Church',T(m.ameYear))}${row('Joined '+CH.short,T(m.localYear))}${row('Full member since',T(m.fullYear))}${row('Marital status',T(m.marital))}${row('Children under 18',list(m.kids))}${row('Favourite scripture',T(m.scripture))}${row('Favourite hymn',T(m.hymn))}
