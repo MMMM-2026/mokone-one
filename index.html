@@ -130,6 +130,10 @@ select,.field{width:100%;font:16px Figtree,sans-serif;padding:11px;border-radius
 .nfl{margin-top:10px;padding:8px 12px;border-radius:12px;background:light-dark(#fbeee4,#3a2217)}.nfl p{margin:4px 0;font-size:14px;color:var(--warn)}
 .rv{text-align:right;font-weight:600;overflow-wrap:anywhere}.rv a{color:var(--wine2)}
 a.ghost{display:inline-block;text-decoration:none}
+.tl{list-style:none;margin:0;padding:0}.tl li{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.tl li:first-child{border-top:0}
+.tl .tm{font-weight:700;font-variant-numeric:tabular-nums;color:var(--wine2)}.tl b{display:block}.tl span{color:var(--soft);font-size:15px}
+.tl li.now{background:light-dark(#f8f1e4,#2f2026);border-radius:12px;padding:10px 8px;margin:0 -8px;border-top-color:transparent}.tl em{display:inline-block;margin-top:4px;font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--wine);border-radius:999px;padding:2px 10px}
+textarea.field{resize:vertical;font:16px Figtree,sans-serif}.svh{border:2px solid var(--gold)}
 </style>
 <script src="roll.js"></script>
 <script>
@@ -160,7 +164,7 @@ function setPal(n){if(!pals[n])n='Mokone purple';pal=n;const r=document.document
 let me=null,tab='home',counted=[],confirmed=false,warned=false;
 
 const ic={roll:'<path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h4"/>',home:'<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>',give:'<path d="M4 7h16v12H4zM4 11h16M12 7v12"/>',walk:'<path d="M5 4h14v16H5zM9 9h6M9 13h6"/>',worship:'<path d="M12 3v18M7 8h10"/>',cls:'<path d="M8 11a3 3 0 100-6 3 3 0 000 6zm8 0a3 3 0 100-6 3 3 0 000 6zM2 20c0-4 3-6 6-6s6 2 6 6M14 14c3 0 8 1 8 6"/>',csf:'<path d="M4 6h16v4H4zM6 10v10h12V10M10 14h4"/>',desk:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
-const tabsFor=r=>{if(me&&me.real&&r==='pastor')return [['roll','Roll'],['desk','Desk']];const t=[['home','Home'],['give','My Giving'],['walk','My Walk'],['worship','Worship']];
+const tabsFor=r=>{if(me&&me.real&&r==='pastor')return [['roll','Roll'],['worship','Worship'],['desk','Desk']];const t=[['home','Home'],['give','My Giving'],['walk','My Walk'],['worship','Worship']];
  if(r==='leader'||r==='pastor')t.push(['cls','My Class']);if(r==='csf'||r==='pastor')t.push(['csf','CSF']);if(r==='pastor')t.push(['desk','Desk']);return t};
 
 function door(){
@@ -182,8 +186,8 @@ function door(){
 </svg>
  <h1>M.M. Mokone Memorial</h1><div class="sub">African Methodist Episcopal Church · Pimville</div>
  <blockquote>"I was glad when they said unto me, Let us go into the house of the LORD." Psalm 122:1</blockquote>
- <button class="big" id="in">Come in</button><p style="margin:18px 0 0">${svy('Not on the roll yet? Complete the membership survey')}</p></div></section><div class="demo" style="background:var(--d2);color:#e9cf7a">Prepared for Rev. Nonkosi Mawisa<span id="ri"></span></div>`;
- $('#in').onclick=signin;setPal(pal);getRoll().then(r=>{const e=$('#ri');if(e)e.textContent=' · roll updated '+fmt(r.updated)}).catch(()=>{});
+ <button class="big" id="in">Come in</button><p style="margin:16px 0 0"><button class="svy" id="svd" style="cursor:pointer">Today: Thanksgiving, Holy Communion and Baptism · order of service</button></p><p style="margin:18px 0 0">${svy('Not on the roll yet? Complete the membership survey')}</p></div></section><div class="demo" style="background:var(--d2);color:#e9cf7a">Prepared for Rev. Nonkosi Mawisa<span id="ri"></span></div>`;
+ $('#in').onclick=signin;$('#svd').onclick=svScreen;setPal(pal);getRoll().then(r=>{const e=$('#ri');if(e)e.textContent=' · roll updated '+fmt(r.updated)}).catch(()=>{});
 }
 /* ---- The real roll: from the membership survey ---- */
 const CH={"app": "Mokone One", "church": "M.M. Mokone Memorial", "short": "Mokone Memorial", "place": "Pimville", "survey": "https://forms.cloud.microsoft/r/iAD0ny22wW", "url": "https://mmmm-2026.github.io/mokone-one", "repo": "mokone-one", "pastor": "Rev. N.S. Mawisa", "close": "\"I was glad when they said unto me, Let us go into the house of the LORD.\" Psalm 122:1"};
@@ -289,6 +293,29 @@ async function addResponses(file){const o=$('#xo');o.innerHTML='<p class="lbl">R
   <button class="ghost" id="pv" style="margin-top:10px">Preview the new roll here</button>`;
   $('#pv').onclick=async()=>{ROLL=nr;PR=await RollKit.openPastor(nr,me.pass);tab='roll';rsel=null;app()};
  }catch(x){o.innerHTML=`<p class="lbl" style="color:var(--warn)">${esc(x&&x.message||'The file could not be read.')}</p>`}}
+/* ---- Today's service ---- */
+const SV={title:'Thanksgiving, Holy Communion and Baptismal Service',date:'2026-12-13',day:'Sunday, 13 December 2026',place:'M.M. Mokone Memorial AMEC, Pimville Zone 6',start:'10:00',
+ note:'The last Holy Communion of 2026.',lead:'Bro. Steven Makallane',
+ map:'https://www.google.com/maps/search/?api=1&query=M.M.+Mokone+Memorial+AME+Church+Pimville+Zone+6+Soweto',
+ items:[['Call to Worship','Rev. Nonkosi S. Mawisa'],['Hymn of Praise','Bro. Daniel Mojake'],['Prayer','Sis. Rebecca Letseleha'],['Hymn of Thanksgiving','Bro. Joseph Mabitsela'],['Scripture Lessons','Sis. Sandisiwe Guwa · Sis. Ezamantsele Modibedi · Bro. Khaya Khoba'],['Decalogue','Rev. N.S. Mawisa'],['Sacrament of Baptism',''],['Music Ministry',''],['Te Deum',''],['Sermon','Rev. N.S. Mawisa'],["The Lord's Prayer",''],['Invitation to Christian Discipleship','Rev. N.S. Mawisa'],['Ministry of Giving','Finance Committee'],['Sacrament of the Holy Communion',''],['Fellowship Song',''],['Doxology',''],['Benediction','']]};
+const hm=s=>{const[a,b]=s.split(':').map(Number);return a*60+b};
+function svNow(){const t=new Date(),d=todayISO(),n=t.getHours()*60+t.getMinutes();if(d<SV.date)return{when:'before'};if(d>SV.date)return{when:'after'};return{when:'today',n}}
+function svStatus(){const s=svNow();if(s.when==='after')return 'This service has ended. Thank you for worshipping with us.';if(s.when==='before')return 'Coming up on '+SV.day;const m=hm(SV.start)-s.n;if(m>0)return 'Starts at '+SV.start+' · in '+(m>=60?Math.floor(m/60)+' h ':'')+(m%60)+' min';return 'In worship now. Welcome.'}
+/* the member's own part today, matched on first name and surname */
+function myParts(){if(!me||!me.m)return [];const f=(me.m.first||'').toLowerCase().split(/\s+/),s=(me.m.surname||'').toLowerCase();return SV.items.filter(([,w])=>w.split('·').some(p=>{const t=p.trim().toLowerCase().replace(/^(rev|sis|bro|mother)\.?\s+/,'').split(/\s+/);return t.length>1&&t[t.length-1]===s&&f.includes(t[0])}))}
+function svCard(){const s=svNow();if(s.when==='after')return '';const mine=myParts();return `<div class="card svh"><div class="lbl">${s.when==='today'?'Today':esc(SV.day)}</div><h3 style="font-size:22px;margin-top:4px">${esc(SV.title)}</h3><p style="margin:4px 0 8px">${esc(SV.place)} at ${SV.start}</p><p class="tag">${esc(svStatus())}</p>${mine.length?`<p style="margin:10px 0 0"><b>You serve today:</b> ${mine.map(x=>esc(x[0])).join(', ')}</p>`:''}<p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-go="worship">Order of service</button><a class="ghost" href="${SV.map}" target="_blank" rel="noopener">Directions</a></p></div>`}
+function worship(){const mine=myParts().map(x=>x[0]);return `
+ <div class="card svh"><div class="lbl">${esc(SV.day)}</div><h3 style="font-size:24px;margin-top:4px">${esc(SV.title)}</h3><p style="margin:4px 0 4px">${esc(SV.place)} at ${SV.start}</p><p class="lbl" style="margin:0 0 10px">${esc(SV.note)} Worship leader: ${esc(SV.lead)}.</p><p class="tag" id="svst">${esc(svStatus())}</p><p style="margin:12px 0 0"><a class="btn" style="display:inline-block;text-decoration:none" href="${SV.map}" target="_blank" rel="noopener">Directions to the church</a></p></div>
+ <div class="card"><h3>Order of service</h3><ol class="tl">${SV.items.map((x,k)=>`<li class="${mine.includes(x[0])?'now':''}"><span class="tm">${k+1}</span><div><b>${esc(x[0])}</b>${x[1]?`<span>${esc(x[1])}</span>`:''}${mine.includes(x[0])?'<em>You serve here</em>':''}</div></li>`).join('')}</ol></div>
+ <div class="card"><h3>Coming to the Table</h3><p class="lbl" style="margin:0">Today we share the last Holy Communion of the year. Come in white where you can, bring your Bible and hymn book, and prepare your heart in quiet before the service begins.</p></div>
+ <div class="card"><h3>A prayer request</h3><p class="lbl" style="margin:0 0 8px">Write yours here and send it on WhatsApp to the pastor or your class leader.</p><textarea class="field" id="prq" rows="3" placeholder="Please pray for…" aria-label="My prayer request"></textarea><button class="btn" id="prs" style="margin-top:8px">Send on WhatsApp</button></div>`}
+function bindSvc(){
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tab=b.dataset.go;app()});
+ const p=$('#prs');if(p)p.onclick=()=>{const v=$('#prq').value.trim();if(!v){$('#prq').focus();return}window.open('https://wa.me/?text='+encodeURIComponent('Prayer request, '+SV.title+', '+SV.day+':\n'+v),'_blank')};
+}
+function svScreen(){$('#screen').innerHTML=`<header class="top"><div><small>${esc(CH.app)}</small><h2>Today's service</h2></div><button class="out" id="svb">Back</button></header><div class="kente"></div><div class="body" id="body">${worship()}</div>`;$('#svb').onclick=door;bindSvc()}
+setInterval(()=>{const e=$('#svst');if(e)e.textContent=svStatus()},60000);
+
 function bindReal(){
  document.querySelectorAll('.mrow').forEach(b=>b.onclick=()=>{rsel=+b.dataset.i;$('#body').innerHTML=rollTab();$('#body').scrollTop=0;bindReal()});
  const bk=$('#back');if(bk)bk.onclick=()=>{rsel=null;$('#body').innerHTML=rollTab();bindReal()};
@@ -304,8 +331,8 @@ function app(){
  <nav class="tabs">${t.map(([k,l])=>`<button data-t="${k}" aria-current="${k===tab}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">${ic[k]}</svg>${l}</button>`).join('')}</nav>`;
  $('#out').onclick=()=>{me=null;PR=null;rsel=null;door()};
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;app()});
- $('#body').innerHTML=({home:me.m?homeReal:home,give,walk,worship,cls,csf,desk:me.real?deskReal:desk,roll:rollTab})[tab]();
- bind();bindReal();
+ $('#body').innerHTML=({home:()=>svCard()+(me.m?homeReal():home()),give,walk,worship,cls,csf,desk:me.real?deskReal:desk,roll:rollTab})[tab]();
+ bind();bindReal();bindSvc();
  if(!warned){warned=true;const m=document.createElement('div');m.className='modal';m.innerHTML=`<div><h3 style="color:var(--wine2);margin-bottom:8px">For members only</h3><p>What you read here belongs to Mokone Memorial. Please read it in the app and keep it among the members.</p><button class="btn" id="ok">I understand</button></div>`;$('#phone').append(m);$('#ok').onclick=()=>m.remove()}
 }
 function home(){return `
@@ -321,7 +348,6 @@ function give(){if(!me.give)return `<div class="card"><h3>My Giving</h3><p class
 function walk(){if(!me.sundays)return `<div class="card"><h3>My Walk</h3><p class="lbl" style="margin:0">Members see their Sunday attendance here. ${me.real?'Your class leader marks it.':"Sign in with code 1001 to see a member's view."}</p></div>`;const n=me.sundays.filter(Boolean).length;return `
  <div class="card"><h3>Sundays, last 12 weeks</h3><div class="sun">${me.sundays.map((s,i)=>`<span class="${s?'y':''}">${s?'✓':'·'}</span>`).join('')}</div><p class="lbl">Present ${n} of 12 Sundays · marked by your class leader</p></div>
  <div class="card"><h3>I was here</h3><p class="lbl" style="margin:0 0 10px">Tap on Sunday in church and your class leader confirms it.</p><button class="btn" data-msg="Marked present. Your class leader will confirm.">I was here today</button></div>`}
-function worship(){return `<div class="card"><h3>Order of Worship</h3><ul class="os">${svc.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul></div><p class="demo">Sample order. Hymns are entered by the pastor exactly as announced.</p>`}
 function cls(){return `<div class="card"><h3>Class 3 · last three months</h3><p class="lbl" style="margin:0 0 6px">Tithe or Giving only, for the class meeting.</p>${cls3.map(([n,b,g])=>`<div class="row"><div><b style="font-weight:600">${esc(n)}</b><div class="lbl">${b}${g.every(x=>!x)?' · not given in 3 months':''}</div></div><span class="num">${g.map(x=>x?R(x):'<span style="color:var(--warn)">R0</span>').join(' · ')}</span></div>`).join('')}</div>
  <div class="card"><h3>Needs a visit</h3><div class="row"><span>Bro. Sipho Andrew Zulu</span><span class="tag">Not seen 5 Sundays</span></div></div>`}
 function csf(){const by={};counted.forEach(c=>by[c.t]=(by[c.t]||0)+c.a);const sum=counted.reduce((a,c)=>a+c.a,0);return `
